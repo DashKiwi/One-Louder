@@ -338,7 +338,8 @@ scene("level", () => {
 
 scene("start", () => {
     add([text("ONE LOUDER", { size: 72 }), pos(W / 2, 170), anchor("center"), color(PINK)]);
-    add([text("mic test build", { size: 22 }), pos(W / 2, 225), anchor("center"), color(DIM)]);
+    add([text("MFG Gamblers Jam", { size: 22 }), pos(W / 2, 225), anchor("center"), color(DIM)]);
+    add([text("Theme: Microphone is an input", { size: 22 }), pos(W / 2, 250), anchor("center"), color(DIM)]);
 
     const prompt = add([
         text("Click to start", { size: 34 }),
