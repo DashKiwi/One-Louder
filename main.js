@@ -61,7 +61,16 @@ scene("start", () => {
         color(DIM),
     ]);
 
+    add([
+        text("If no mic, press space instead", { size: 20 }),
+        pos(W / 2, 440),
+        anchor("center"),
+        color(CYAN),
+    ]);
+
     addPatrolShape(520);
+
+    onKeyPress("space", () => go("quietCheck", { reason: "" }));
 
     const off = onRealClick(() => {
         off();
@@ -81,7 +90,7 @@ scene("micCheck", () => {
     const DB_MAX = 0;
     const toFrac = (db) => clamp((db - DB_MIN) / (DB_MAX - DB_MIN), 0, 1);
 
-    let status = "requesting"; // requesting, live, failed
+    let status = "requesting"; // requesting, live
     let failMsg = "";
     let peakDb = Mic.FLOOR_DB;
     let peakAt = 0;
@@ -107,9 +116,7 @@ scene("micCheck", () => {
             if (anyOn) procText.color = PINK;
         }
         } else {
-        status = "failed";
-        failMsg = res.message;
-        info.text = "";
+            go("quietCheck", {reason: res.message});
         }
     });
 
@@ -156,23 +163,61 @@ scene("micCheck", () => {
         });
         }
     });
-
-    // if it fails rather than a blank screen
-    onUpdate(() => {
-        if (status === "failed") {
-        title.text = "No microphone";
-        info.text = failMsg;
-        hint.text = "Click to try again.";
-        dbText.text = "";
-        }
-    });
-    const off = onRealClick(() => {
-        if (status === "failed") {
-        off();
-        go("micCheck");
-        }
-    });
-    onSceneLeave(off);
 });
 
 go("start");
+
+scene("quietCheck", ({ reason } = {}) => {
+    const BAR_X = 80;
+    const BAR_Y = 250;
+    const BAR_W = W - 160;
+    const BAR_H = 56;
+
+    Quiet.reset();
+
+    add([text("Quiet mode", { size: 40 }), pos(W / 2, 70), anchor("center"), color(CYAN)]);
+    add([
+        text(reason ? reason + " Switched to Quiet mode." : "No microphone needed.", { size: 20, width: W - 120, align: "center" }),
+        pos(W / 2, 130), anchor("center"), color(DIM),
+    ]);
+    const dialText = add([text("", { size: 30 }), pos(W / 2, 395), anchor("center"), color(CYAN)]);
+    add([
+        text("Hold SPACE to turn it up. Let go to turn it down.", { size: 22, width: W - 140, align: "center" }),
+        pos(W / 2, 450), anchor("center"), color(YELLOW),
+    ]);
+    add([
+        text("Press M to try the microphone instead.", { size: 16 }),
+        pos(W / 2, 505), anchor("center"), color(DIM),
+    ]);
+
+    addPatrolShape(560);
+
+    onKeyPress("m", () => go("micCheck"));
+
+    onUpdate(() => {
+        Quiet.update(dt(), isKeyDown("space"));
+        dialText.text = "dial " + (Quiet.level * 11).toFixed(1);
+    });
+
+    onDraw(() => {
+        const frac = Quiet.level;
+        drawRect({ pos: vec2(BAR_X, BAR_Y), width: BAR_W, height: BAR_H, color: rgb(24, 22, 40), radius: 8 });
+        const fillW = BAR_W * frac;
+        if (fillW > 1) {
+            const c = frac < 0.6 ? CYAN : frac < 0.85 ? YELLOW : PINK;
+            drawRect({ pos: vec2(BAR_X, BAR_Y), width: fillW, height: BAR_H, color: c, radius: 8 });
+        }
+        drawRect({
+            pos: vec2(BAR_X, BAR_Y), width: BAR_W, height: BAR_H,
+            fill: false, outline: { width: 3, color: rgb(90, 84, 130) }, radius: 8,
+        });
+        for (let n = 0; n <= 11; n++) {
+            const x = BAR_X + BAR_W * (n / 11);
+            drawRect({ pos: vec2(x - 1, BAR_Y + BAR_H + 4), width: 2, height: 8, color: DIM });
+            drawText({
+                text: String(n), size: 14, pos: vec2(x, BAR_Y + BAR_H + 26), anchor: "center",
+                color: n === 11 ? PINK : DIM,
+        });
+        }
+    });
+});
