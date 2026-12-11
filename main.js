@@ -192,7 +192,6 @@ scene("level", () => {
     onSceneLeave(stopLoop);
 
     const titleText = add([text("", { size: 34 }), pos(40, 40), color(PINK)]);
-    const blurbText = add([text("", { size: 20 }), pos(40, 80), color(DIM)]);
     const banner = add([text("", { size: 40 }), pos((W - PANEL_W) / 2, 130), anchor("center"), color(YELLOW)]);
     const dialText = add([text("", { size: 26 }), pos(W - PANEL_W / 2, 100), anchor("center"), color(CYAN)]);
     const timeText = add([text("", { size: 24 }), pos(W - PANEL_W / 2, 580), anchor("center"), color(DIM)]);
@@ -210,7 +209,6 @@ scene("level", () => {
         const ob = obstacles[idx];
         if (!ob) return;
         titleText.text = "> STAGE " + ob.stage.id + "/" + STAGES.length + ": " + ob.stage.name;
-        blurbText.text = ob.stage.blurb;
 
         const dist = ob.x - wx;
         if (!run && dist <= APPROACH) {
